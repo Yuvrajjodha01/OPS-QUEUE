@@ -1,36 +1,158 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Ops Queue
 
-## Getting Started
+This is a small request management and assignment application that I built as part of the Full Stack Engineer assessment for QuickOps.
 
-First, run the development server:
+The main purpose of this project is to allow a coordinator to add requests, view them and assign them to agents based on their skills and available capacity.
+
+## Technologies Used
+
+- Next.js
+- TypeScript
+- SQLite
+- sqlite3
+- Tailwind CSS
+- Vitest (for testing)
+
+## Features
+
+- Loads the given agents and requests from `seed.json` when the database is first initialized.
+- Stores requests and assignments in SQLite.
+- Shows all agents and their available capacity.
+- Shows requests with their priority, skill, effort and assignment status.
+- Allows the coordinator to create new requests.
+- Allows filtering requests by priority and assignment status.
+- Has a Run Assignment button to assign requests automatically.
+- Shows why a request could not be assigned.
+- Does not change requests that are already assigned.
+
+## How to Run the Project
+
+### Requirements
+
+- Node.js installed
+- npm installed
+
+### 1. Clone the project
+
+```bash
+git clone <your-repository-url>
+cd ops-queue
+```
+
+### 2. Install packages
+
+```bash
+npm install
+```
+
+### 3. Start the application
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open the following URL in your browser:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+http://localhost:3000
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The application initializes the database and inserts the seed data on the first run.
 
-## Learn More
+The SQLite database is stored in the `data` folder.
 
-To learn more about Next.js, take a look at the following resources:
+### 4. Run tests
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm test
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### 5. Build the project
 
-## Deploy on Vercel
+```bash
+npm run build
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## API Routes
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Method | Route | Purpose |
+|---|---|---|
+| GET | `/api/init` | Initializes the database |
+| GET | `/api/agents` | Gets all agents |
+| GET | `/api/requests` | Gets all requests |
+| POST | `/api/requests` | Creates a new request |
+| POST | `/api/assignments/run` | Runs the assignment process |
+
+## How Assignment Works
+
+I created a separate file called `assignment.ts` for the assignment logic.
+
+The logic works like this:
+
+1. First, it gets all the requests that are not assigned.
+2. It sorts them by priority, creation date and request ID.
+3. It checks which agents have the required skill.
+4. It checks whether those agents have enough remaining capacity.
+5. It selects the agent who will have the most capacity remaining after taking the request.
+6. If two agents have the same remaining capacity, it selects the agent with the lower ID.
+7. If no agent has the required skill, the reason is saved as `no_matching_skill`.
+8. If agents have the skill but do not have enough capacity, the reason is saved as `no_capacity`.
+
+Already assigned requests are not changed when the assignment process is run again.
+
+## Database Design
+
+I have used two tables in SQLite.
+
+**Agents table**
+
+Stores:
+- Agent ID
+- Name
+- Skills
+- Capacity points
+
+**Requests table**
+
+Stores:
+- Request ID
+- Title
+- Priority
+- Created date
+- Required skill
+- Effort points
+- Assigned agent ID
+- Unassigned reason
+
+I have kept the database structure simple because the project only needs agents and requests.
+
+## Tests
+
+I used Vitest to test the assignment logic.
+
+The tests currently cover:
+
+- When no agent has the required skill.
+- When agents do not have enough capacity.
+- When two agents have equal remaining capacity.
+- When the assignment function is run again.
+
+All four assignment tests passed when I ran `npm test`.
+
+## One Thing I Would Improve
+
+If I had more time, I would add more tests for API validation and database operations. I would also improve the handling of multiple assignment requests running at the same time.
+
+## Submission Details
+
+- Time spent: [228 minutes]
+- Incomplete items: [The main features of the application have been implemented. The following things are still pending final verification:
+
+                        Additional automated tests for request validation.
+
+                        Testing malformed JSON and invalid API inputs.
+
+                        Verifying data persistence after restarting the server.
+
+                        Checking the UI on smaller screen sizes.
+
+                        Final production build verification.]
+- Screenshot: [queue.png]
